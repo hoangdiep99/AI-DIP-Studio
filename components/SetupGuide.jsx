@@ -12,11 +12,11 @@ const STEPS = [
   },
   {
     id: 2,
-    title: 'Lấy mã API Key (Token) & Thêm IP Whitelist',
+    title: 'Lấy mã API Key (Token)',
     items: [
       <>Sau khi đăng nhập OmniVi.AI, truy cập mục Cài đặt Tài khoản tại: <a href="https://omnivi.ai/vi/account" target="_blank" rel="noopener noreferrer">omnivi.ai/vi/account</a></>,
-      'Mở thẻ API, tạo hoặc sao chép (Copy) API Key của bạn.',
-      'Khuyến nghị: Tại thẻ "IP Whitelist", bấm nút "Thêm IP hiện tại" để tránh bị giới hạn hoặc chặn IP khi tải ảnh.',
+      'Mở thẻ API, bấm nút Sao chép để copy đúng mã API Key của bạn (không bôi đen copy dấu chấm tròn che ký tự).',
+      'Lưu ý mục "IP Whitelist cho API": Nên ĐỂ TRỐNG nếu bạn dùng mạng Wi-Fi/4G cá nhân (vì IP nhà mạng tự đổi liên tục; nếu điền IP vào đây sẽ hay gặp lỗi 403 ipWhitelistBlocked khi đổi mạng).',
     ],
   },
   {
