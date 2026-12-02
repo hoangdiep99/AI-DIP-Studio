@@ -124,6 +124,7 @@ const IdPhotoGenerator = ({ models = [], loadingModels, modelError = '', onSendT
   const [generatorMode, setGeneratorMode] = React.useState('single'); // 'single' | 'batch'
   const [cropTarget, setCropTarget] = React.useState(null); // null | 'uploaded' | 'result'
   const [liveElapsed, setLiveElapsed] = React.useState(0);
+  const [generationStatusText, setGenerationStatusText] = React.useState('');
   const [error, setError] = React.useState(null);
   const [logEntries, setLogEntries] = React.useState([]);
   const [openSections, setOpenSections] = React.useState({
@@ -260,6 +261,7 @@ const IdPhotoGenerator = ({ models = [], loadingModels, modelError = '', onSendT
     const startedAt = performance.now();
     setLoading(true);
     setLiveElapsed(0);
+    setGenerationStatusText('');
     setError(null);
     setLogEntries([]);
     setResultMeta(null);
@@ -285,7 +287,14 @@ const IdPhotoGenerator = ({ models = [], loadingModels, modelError = '', onSendT
         selectedModel: currentModel,
         settings: modelSettings,
         mimeType: uploaded.file?.type || 'image/jpeg',
-        signal: controller.signal
+        signal: controller.signal,
+        onProgress: ({ status, progress }) => {
+          if (status === 'pending') {
+            setGenerationStatusText('Đang xếp hàng chờ GPU OmniVi (máy chủ đang bận)...');
+          } else if (status === 'inprogress') {
+            setGenerationStatusText(`Máy chủ OmniVi đang vẽ ảnh (${progress || 15}%)...`);
+          }
+        }
       });
       if (controller.signal.aborted || generationId !== generationIdRef.current) return;
       const durationMs = performance.now() - startedAt;
@@ -697,6 +706,11 @@ const IdPhotoGenerator = ({ models = [], loadingModels, modelError = '', onSendT
             <div className="loading-overlay">
               <div className="spinner"></div>
               <div className="loading-text">AI đang tạo ảnh thẻ bằng {getModelLabel(selectedModel || defaultModel)}...</div>
+              {generationStatusText && (
+                <div className="loading-status-badge" style={{ fontSize: '13px', color: '#38bdf8', marginTop: '6px', textAlign: 'center', fontWeight: '500' }}>
+                  {generationStatusText}
+                </div>
+              )}
               <div className="generation-live-time">⏱ {formatDuration(liveElapsed)}</div>
               <button type="button" className="btn-cancel loading-cancel-btn" onClick={handleCancelGenerate}>
                 Huỷ

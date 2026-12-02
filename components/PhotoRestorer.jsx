@@ -45,6 +45,7 @@ const PhotoRestorer = ({ models = [], loadingModels, modelError = '', onSendToLa
   const [resultMeta, setResultMeta] = React.useState(null);
   const [loading, setLoading] = React.useState(false);
   const [liveElapsed, setLiveElapsed] = React.useState(0);
+  const [generationStatusText, setGenerationStatusText] = React.useState('');
   const [error, setError] = React.useState(null);
   const [logEntries, setLogEntries] = React.useState([]);
   // Thu gọn từng nhóm tuỳ chọn bằng accordion để form ngắn lại, người dùng không phải
@@ -129,6 +130,7 @@ const PhotoRestorer = ({ models = [], loadingModels, modelError = '', onSendToLa
     const startedAt = performance.now();
     setLoading(true);
     setLiveElapsed(0);
+    setGenerationStatusText('');
     setResultMeta(null);
     setError(null);
     setLogEntries([]);
@@ -154,6 +156,13 @@ const PhotoRestorer = ({ models = [], loadingModels, modelError = '', onSendToLa
         settings: { ...modelSettings, resolution: modelSettings.resolution || outputQuality.resolution || 'standard' },
         mimeType: uploaded.file?.type || 'image/jpeg',
         signal: controller.signal,
+        onProgress: ({ status, progress }) => {
+          if (status === 'pending') {
+            setGenerationStatusText('Đang xếp hàng chờ GPU OmniVi (máy chủ đang bận)...');
+          } else if (status === 'inprogress') {
+            setGenerationStatusText(`Máy chủ OmniVi đang vẽ ảnh (${progress || 15}%)...`);
+          }
+        }
       });
       if (controller.signal.aborted || generationId !== generationIdRef.current) return;
       const durationMs = performance.now() - startedAt;
@@ -249,6 +258,11 @@ const PhotoRestorer = ({ models = [], loadingModels, modelError = '', onSendToLa
               <div>
                 <strong>AI đang phục hồi ảnh...</strong>
                 <p>{getModelLabel(selectedModel || defaultModel)} • {formatDuration(liveElapsed)}</p>
+                {generationStatusText && (
+                  <p style={{ color: '#38bdf8', fontSize: '13px', marginTop: '2px', fontWeight: '500' }}>
+                    {generationStatusText}
+                  </p>
+                )}
               </div>
               <button type="button" className="btn-cancel restore-cancel-btn" onClick={handleCancelGenerate}>
                 Huỷ

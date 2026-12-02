@@ -112,20 +112,28 @@ const HistoryGallery = ({ onSendToLayout, refreshToken, active = false }) => {
     }
   };
 
+  const isElectronHistory = typeof window !== 'undefined' && Boolean(window.electronDisk?.openHistoryFolder);
+
   return (
     <div className="history-page module-enter">
       <div className="history-hero">
         <div>
           <h2>🕘 Lịch Sử Ảnh <span style={{ fontSize: '16px', color: 'var(--text-dim)', fontWeight: 600 }}>({allItems.length} ảnh)</span></h2>
-          <p>Toàn bộ ảnh thẻ và ảnh phục hồi bạn đã tạo được lưu trữ an toàn ngay trên máy tính của bạn (%APPDATA%\ai-dip-studio) — xem lại, tải về và mở thư mục bất cứ lúc nào mà không cần tạo lại.</p>
+          <p>
+            {isElectronHistory
+              ? 'Toàn bộ ảnh thẻ và ảnh phục hồi bạn đã tạo được lưu trữ an toàn ngay trên máy tính của bạn (%APPDATA%\\ai-dip-studio) — xem lại, tải về và mở thư mục bất cứ lúc nào mà không cần tạo lại.'
+              : 'Toàn bộ ảnh thẻ và ảnh phục hồi bạn đã tạo được lưu tạm ngay trên trình duyệt hiện tại (IndexedDB) — xem lại và tải về bất cứ lúc nào mà không cần tạo lại.'}
+          </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           <button type="button" className="btn-secondary history-refresh-btn" onClick={() => load(true)} disabled={loading || syncing}>
             {syncing ? '🔄 Đang đồng bộ...' : '↻ Đồng bộ / Làm mới'}
           </button>
-          <button type="button" className="btn-secondary history-open-folder-btn" onClick={handleOpenFolder} title="Mở thư mục chứa file ảnh gốc trong AppData">
-            📂 Mở thư mục ảnh
-          </button>
+          {isElectronHistory && (
+            <button type="button" className="btn-secondary history-open-folder-btn" onClick={handleOpenFolder} title="Mở thư mục chứa file ảnh gốc trong AppData">
+              📂 Mở thư mục ảnh
+            </button>
+          )}
           {allItems.length > 0 && (
             <button type="button" className="btn-secondary history-clear-btn" onClick={handleClearAll}>
               🧹 Xóa {filter === 'all' ? 'tất cả' : 'mục đang lọc'}

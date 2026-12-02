@@ -56,6 +56,8 @@ function App() {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [hasNewUpdate, setHasNewUpdate] = useState(false);
 
+  const isElectronApp = typeof window !== 'undefined' && Boolean(window.electronUpdater?.isElectron);
+
   const handleCheckUpdate = async (isManual = false) => {
     if (isManual) setShowUpdateModal(true);
     setCheckingUpdate(true);
@@ -79,7 +81,8 @@ function App() {
     initApiConfigFromDisk().then((cfg) => {
       if (cfg) setApiConfigState(cfg);
     });
-    // Tự động kiểm tra bản cập nhật mới từ GitHub sau khi mở app 2.5s
+    if (!isElectronApp) return undefined;
+    // Tự động kiểm tra bản cập nhật mới từ GitHub sau khi mở app Desktop 2.5s
     const timer = setTimeout(() => {
       handleCheckUpdate(false);
     }, 2500);
@@ -639,15 +642,17 @@ function App() {
             <span>{apiConfig.mode === 'custom' ? 'API: Cá nhân' : apiConfig.mode === 'openai' ? 'API: Dự phòng' : 'API: Hệ thống'}</span>
           </button>
 
-          <button
-            className={`btn-check-update ${hasNewUpdate ? 'has-update' : ''}`}
-            onClick={() => handleCheckUpdate(true)}
-            title="Kiểm tra bản cập nhật mới từ GitHub"
-          >
-            <span>{hasNewUpdate ? '🚀' : '🔄'}</span>
-            <span>{hasNewUpdate ? 'Có bản mới!' : 'Cập nhật'}</span>
-            {hasNewUpdate && <span className="update-pulse-dot"></span>}
-          </button>
+          {isElectronApp && (
+            <button
+              className={`btn-check-update ${hasNewUpdate ? 'has-update' : ''}`}
+              onClick={() => handleCheckUpdate(true)}
+              title="Kiểm tra bản cập nhật mới từ GitHub"
+            >
+              <span>{hasNewUpdate ? '🚀' : '🔄'}</span>
+              <span>{hasNewUpdate ? 'Có bản mới!' : 'Cập nhật'}</span>
+              {hasNewUpdate && <span className="update-pulse-dot"></span>}
+            </button>
+          )}
 
 
           <button className="account-chip" onClick={openAccountModal} title="Thông tin tài khoản và đăng xuất">
